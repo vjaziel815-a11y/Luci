@@ -1,0 +1,150 @@
+-- // CONFIGURACIÓN //
+local KEY_SISTEMA = "777"
+local DISCORD_LINK = "discord.gg/tu-link-aqui" -- CAMBIA ESTO POR EL TUYO
+
+-- // INTERFAZ PRINCIPAL //
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 400, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+
+-- // LOGIN TAB //
+local LoginTab = Instance.new("Frame", MainFrame)
+LoginTab.Size = UDim2.new(1, 0, 1, 0)
+LoginTab.BackgroundTransparency = 1
+
+local Title = Instance.new("TextLabel", LoginTab)
+Title.Text = "LUCIFER HUB | BRAINROT"
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.TextColor3 = Color3.new(1,0,0)
+Title.BackgroundTransparency = 1
+
+local KeyBox = Instance.new("TextBox", LoginTab)
+KeyBox.PlaceholderText = "Key en Discord..."
+KeyBox.Size = UDim2.new(0.8, 0, 0, 40)
+KeyBox.Position = UDim2.new(0.1, 0, 0.3, 0)
+KeyBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+KeyBox.TextColor3 = Color3.new(1, 1, 1)
+
+local DiscBtn = Instance.new("TextButton", LoginTab)
+DiscBtn.Text = "COPIAR DISCORD"
+DiscBtn.Size = UDim2.new(0.8, 0, 0, 35)
+DiscBtn.Position = UDim2.new(0.1, 0, 0.5, 0)
+DiscBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+DiscBtn.TextColor3 = Color3.new(1, 1, 1)
+
+local VerifyBtn = Instance.new("TextButton", LoginTab)
+VerifyBtn.Text = "LOG IN"
+VerifyBtn.Size = UDim2.new(0.8, 0, 0, 40)
+VerifyBtn.Position = UDim2.new(0.1, 0, 0.7, 0)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
+
+-- // HACKS TAB //
+local HacksTab = Instance.new("Frame", MainFrame)
+HacksTab.Size = UDim2.new(1, 0, 1, 0)
+HacksTab.BackgroundTransparency = 1
+HacksTab.Visible = false
+
+-- Botones de la Tab de Hacks
+local function CrearBoton(texto, pos, parent)
+    local btn = Instance.new("TextButton", parent)
+    btn.Text = texto
+    btn.Size = UDim2.new(0.4, 0, 0, 35)
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    return btn
+end
+
+local AutoStealBtn = CrearBoton("Auto Steal: OFF", UDim2.new(0.05, 0, 0.2, 0), HacksTab)
+local SpeedBtn = CrearBoton("Speed: OFF", UDim2.new(0.55, 0, 0.2, 0), HacksTab)
+local SpinBtn = CrearBoton("SpinBot: OFF", UDim2.new(0.05, 0, 0.4, 0), HacksTab)
+local HitboxBtn = CrearBoton("Hitbox (40): OFF", UDim2.new(0.55, 0, 0.4, 0), HacksTab)
+local InfJumpBtn = CrearBoton("Inf Jump: ON", UDim2.new(0.05, 0, 0.6, 0), HacksTab)
+
+-- // LÓGICA DE FUNCIONES //
+local StealOn = false
+local SpeedOn = false
+local SpinOn = false
+local HitboxOn = false
+local Player = game.Players.LocalPlayer
+
+-- SpinBot Logic
+local bgv = Instance.new("BodyAngularVelocity")
+bgv.MaxTorque = Vector3.new(0, math.huge, 0)
+bgv.AngularVelocity = Vector3.new(0, 50, 0)
+
+-- Auto Steal Logic (Cerca de Brainrot)
+task.spawn(function()
+    while task.wait(0.5) do
+        if StealOn then
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("ProximityPrompt") then
+                    -- Solo si está a menos de 15 studs
+                    local dist = (Player.Character.HumanoidRootPart.Position - v.Parent.Position).Magnitude
+                    if dist < 15 then
+                        task.wait(1)
+                        fireproximityprompt(v)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Hitbox Expander (40)
+task.spawn(function()
+    while task.wait(1) do
+        if HitboxOn then
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p ~= Player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    p.Character.HumanoidRootPart.Size = Vector3.new(40, 40, 40)
+                    p.Character.HumanoidRootPart.Transparency = 0.7
+                    p.Character.HumanoidRootPart.CanCollide = false
+                end
+            end
+        end
+    end
+end)
+
+-- Botones Click
+SpinBtn.MouseButton1Click:Connect(function()
+    SpinOn = not SpinOn
+    bgv.Parent = SpinOn and Player.Character.HumanoidRootPart or nil
+    SpinBtn.Text = "SpinBot: " .. (SpinOn and "ON" or "OFF")
+end)
+
+HitboxBtn.MouseButton1Click:Connect(function()
+    HitboxOn = not HitboxOn
+    HitboxBtn.Text = "Hitbox (40): " .. (HitboxOn and "ON" or "OFF")
+end)
+
+SpeedBtn.MouseButton1Click:Connect(function()
+    SpeedOn = not SpeedOn
+    Player.Character.Humanoid.WalkSpeed = SpeedOn and 120 or 16
+    SpeedBtn.Text = "Speed: " .. (SpeedOn and "ON" or "OFF")
+end)
+
+AutoStealBtn.MouseButton1Click:Connect(function()
+    StealOn = not StealOn
+    AutoStealBtn.Text = "Auto Steal: " .. (StealOn and "ON" or "OFF")
+end)
+
+VerifyBtn.MouseButton1Click:Connect(function()
+    if KeyBox.Text == KEY_SISTEMA then
+        LoginTab.Visible = false
+        HacksTab.Visible = true
+    else
+        KeyBox.PlaceholderText = "MALA KEY"
+        KeyBox.Text = ""
+    end
+end)
+
+DiscBtn.MouseButton1Click:Connect(function()
+    setclipboard(DISCORD_LINK)
+    DiscBtn.Text = "¡COPIADO!"
+end)
